@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Welcome ("Get better with Buddy"), then two friendly steps: your name, then the code from your PT.
-/// All three share the same sunny sky and hills.
+/// Welcome ("Get better with Buddy"), then three friendly steps: your name, your pup
+/// (boy or girl, and its name), then the code from your PT. All share the same sunny sky and hills.
 struct OnboardingView: View {
-    enum Step: Int { case welcome, name, code }
+    enum Step: Int { case welcome, name, pup, code }
 
     @Environment(GameStore.self) private var store
     @State private var step: Step = .welcome
@@ -19,9 +19,11 @@ struct OnboardingView: View {
                 case .welcome:
                     WelcomeStepView { go(.name) }
                 case .name:
-                    NameStepView(onBack: { go(.welcome) }, onNext: { go(.code) })
+                    NameStepView(onBack: { go(.welcome) }, onNext: { go(.pup) })
+                case .pup:
+                    PupStepView(onBack: { go(.name) }, onNext: { go(.code) })
                 case .code:
-                    CodeStepView(onBack: { go(.name) })
+                    CodeStepView(onBack: { go(.pup) })
                 }
             }
             .transition(.asymmetric(
@@ -36,7 +38,7 @@ struct OnboardingView: View {
     }
 }
 
-/// Top of the name and code steps: a back button and two dots showing which step you're on.
+/// Top of the onboarding steps: a back button and dots showing which step you're on.
 struct OnboardingTopBar: View {
     let current: Int
     var onBack: () -> Void
@@ -46,7 +48,7 @@ struct OnboardingTopBar: View {
             CloseButton(icon: "chevron.left", label: "Back", action: onBack)
             Spacer()
             HStack(spacing: 10) {
-                ForEach(0..<2) { index in
+                ForEach(0..<3) { index in
                     Capsule()
                         .fill(index == current ? Color.paper : Color.paper.opacity(0.45))
                         .frame(width: index == current ? 32 : 12, height: 12)
@@ -60,7 +62,7 @@ struct OnboardingTopBar: View {
     }
 }
 
-/// The paper card the name and code steps put their question in, sitting on the hills.
+/// The paper card the steps put their question in, sitting on the hills.
 struct OnboardingCard<Content: View>: View {
     @ViewBuilder var content: Content
 

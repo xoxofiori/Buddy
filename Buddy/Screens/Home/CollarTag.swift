@@ -102,7 +102,7 @@ struct HeartDetailSheet: View {
             HeartSections(needs: needs)
                 .frame(width: 88, height: 80)
                 .padding(.top, 28)
-            Text("Buddy's heart")
+            Text("\(Pet.current.name)'s heart")
                 .font(.buddyHeader)
                 .foregroundStyle(Color.deepTeal)
 
@@ -115,7 +115,7 @@ struct HeartDetailSheet: View {
             .background(StoryCard(shape: RoundedRectangle(cornerRadius: 24)))
             .padding(.horizontal, 20)
 
-            Text("Tap the bowl, the pool, the doghouse or the toy box to look after him.")
+            Text("Tap the bowl, the pool, the doghouse or the toy box to look after \(Pet.current.him).")
                 .font(.buddy(16, .semibold))
                 .foregroundStyle(Color.deepTeal.opacity(0.65))
                 .multilineTextAlignment(.center)

@@ -1,8 +1,9 @@
 import SwiftUI
 
-// Shop items Buddy can wear, drawn on the same 600 × 800 canvas as his art parts
-// (CHARACTER.md) so they line up: hats on his head, glasses on his eyes, bandanas at his
-// neck, toys on the ground by his feet. Buddy's own art is never changed.
+// Shop items the pup can wear, drawn on the same 600 × 800 canvas as the art parts
+// (CHARACTER.md) so they line up: hats on the head, glasses on the eyes, neckwear at the
+// neck, capes and wings behind the back, shoes on the paws, toys on the ground by the feet.
+// The pup's own art is never changed. Newer items are drawn in AccessoryArtMore.swift.
 
 extension EnvironmentValues {
     /// What Buddy is wearing. Set once near the top of the app; the Shop overrides it to try things on.
@@ -12,17 +13,29 @@ extension EnvironmentValues {
 extension ShopItem {
     /// Where the item sits on the 600 × 800 art canvas (used to make shop thumbnails).
     var artBounds: CGRect {
-        switch category {
-        case .hats:
-            switch self {
-            case .partyHat: CGRect(x: 225, y: 0, width: 160, height: 140)
-            case .cap: CGRect(x: 175, y: 45, width: 320, height: 110)
-            case .beanie: CGRect(x: 160, y: 10, width: 280, height: 150)
-            default: CGRect(x: 215, y: 35, width: 170, height: 100)
+        switch self {
+        case .partyHat: CGRect(x: 225, y: 0, width: 160, height: 140)
+        case .cap: CGRect(x: 175, y: 45, width: 320, height: 110)
+        case .beanie: CGRect(x: 160, y: 10, width: 280, height: 150)
+        case .bucketHat: CGRect(x: 140, y: 30, width: 320, height: 135)
+        case .flowerCrown: CGRect(x: 165, y: 70, width: 270, height: 110)
+        case .headphones: CGRect(x: 105, y: 55, width: 390, height: 230)
+        case .wizardHat: CGRect(x: 160, y: 0, width: 280, height: 150)
+        case .bowTie: CGRect(x: 225, y: 360, width: 150, height: 85)
+        case .cozyScarf: CGRect(x: 210, y: 365, width: 180, height: 180)
+        case .goldMedal: CGRect(x: 240, y: 380, width: 120, height: 170)
+        case .heroCape: CGRect(x: 140, y: 390, width: 320, height: 320)
+        case .butterflyWings: CGRect(x: 90, y: 340, width: 420, height: 290)
+        case .jetpack: CGRect(x: 130, y: 380, width: 340, height: 240)
+        default:
+            switch category {
+            case .hats: CGRect(x: 215, y: 35, width: 170, height: 100)
+            case .glasses: CGRect(x: 145, y: 130, width: 310, height: 140)
+            case .bandanas: CGRect(x: 215, y: 380, width: 170, height: 105)
+            case .back: CGRect(x: 100, y: 350, width: 400, height: 350)
+            case .shoes: CGRect(x: 190, y: 640, width: 220, height: 125)
+            case .toys: CGRect(x: 75, y: 640, width: 130, height: 125)
             }
-        case .glasses: CGRect(x: 145, y: 130, width: 310, height: 140)
-        case .bandanas: CGRect(x: 215, y: 380, width: 170, height: 105)
-        case .toys: CGRect(x: 75, y: 640, width: 130, height: 125)
         }
     }
 }
@@ -114,6 +127,12 @@ struct AccessoryArt: View {
             glassesFrames(color: .coral, lens: Color.coral.opacity(0.25)) { HeartShape() }
         case .starSunglasses:
             glassesFrames(color: .sunny, lens: Color.deepTeal.opacity(0.75), size: 130) { StarShape() }
+        case .squareGlasses:
+            glassesFrames(color: Color(hex: 0x8A5A2B), lens: Color.white.opacity(0.18), size: 116) {
+                RoundedRectangle(cornerRadius: 24)
+            }
+        case .aviators:
+            glassesFrames(color: Color.sunny.shade(-0.25), lens: Color.deepTeal.opacity(0.8), size: 118) { AviatorLens() }
 
         // MARK: Bandanas
         case .redBandana:
@@ -172,6 +191,17 @@ struct AccessoryArt: View {
             Text("🐥").font(.system(size: 92)).position(x: 140, y: 708)
         case .teddy:
             Text("🧸").font(.system(size: 104)).position(x: 136, y: 696)
+        case .soccerBall:
+            Text("⚽️").font(.system(size: 84)).position(x: 140, y: 710)
+        case .basketball:
+            Text("🏀").font(.system(size: 84)).position(x: 140, y: 710)
+        case .gameController:
+            Text("🎮").font(.system(size: 88)).position(x: 140, y: 712)
+        case .skateboard:
+            Text("🛹").font(.system(size: 100)).position(x: 136, y: 716)
+
+        default:
+            MoreAccessoryArt(item: item)
         }
     }
 
@@ -225,7 +255,7 @@ struct AccessoryThumbnail: View {
 
 // MARK: Shapes
 
-private struct ConeShape: Shape {
+struct ConeShape: Shape {
     nonisolated func path(in r: CGRect) -> Path {
         var p = Path()
         p.move(to: CGPoint(x: r.midX, y: r.minY))
@@ -236,7 +266,7 @@ private struct ConeShape: Shape {
     }
 }
 
-private struct DomeShape: Shape {
+struct DomeShape: Shape {
     nonisolated func path(in r: CGRect) -> Path {
         var p = Path()
         p.move(to: CGPoint(x: r.minX, y: r.maxY))
@@ -299,6 +329,24 @@ private struct BandanaShape: Shape {
         p.addLine(to: CGPoint(x: r.maxX, y: r.minY))
         p.addQuadCurve(to: CGPoint(x: r.midX, y: r.maxY), control: CGPoint(x: r.maxX - r.width * 0.15, y: r.maxY * 0.7))
         p.addQuadCurve(to: CGPoint(x: r.minX, y: r.minY), control: CGPoint(x: r.minX + r.width * 0.15, y: r.maxY * 0.7))
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// A teardrop "aviator" lens: wide on top, rounded to a point-ish bottom.
+struct AviatorLens: Shape {
+    nonisolated func path(in r: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX + r.width * 0.06, y: r.minY + r.height * 0.12))
+        p.addQuadCurve(to: CGPoint(x: r.maxX - r.width * 0.06, y: r.minY + r.height * 0.12),
+                       control: CGPoint(x: r.midX, y: r.minY - r.height * 0.04))
+        p.addCurve(to: CGPoint(x: r.midX, y: r.maxY),
+                   control1: CGPoint(x: r.maxX + r.width * 0.06, y: r.minY + r.height * 0.55),
+                   control2: CGPoint(x: r.midX + r.width * 0.3, y: r.maxY))
+        p.addCurve(to: CGPoint(x: r.minX + r.width * 0.06, y: r.minY + r.height * 0.12),
+                   control1: CGPoint(x: r.midX - r.width * 0.3, y: r.maxY),
+                   control2: CGPoint(x: r.minX - r.width * 0.06, y: r.minY + r.height * 0.55))
         p.closeSubpath()
         return p
     }

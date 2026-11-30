@@ -68,7 +68,7 @@ struct CheckInView: View {
                         .foregroundStyle(Color.sunny.shade(-0.35))
                         .transition(.scale.combined(with: .opacity))
                 }
-                BigButton(title: Theme.say("Back to Buddy", older: "Done"), color: Theme.isCalm ? .deepTeal : .coral, textColor: .paper, action: onClose)
+                BigButton(title: Theme.say("Back to \(Pet.current.name)", older: "Done"), color: Theme.isCalm ? .deepTeal : .coral, textColor: .paper, action: onClose)
             } else {
                 BigButton(title: Theme.say("That's how it feels", older: "Save"), color: Theme.isCalm ? .deepTeal : .coral, textColor: .paper, action: save)
                     .disabled(pain == nil)

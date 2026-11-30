@@ -17,5 +17,6 @@ struct RootView: View {
         }
         .animation(Theme.bouncy, value: store.state.hasFinishedOnboarding)
         .environment(\.buddyOutfit, store.state.outfit)
+        .environment(\.buddyLook, store.state.currentPet.look)
     }
 }

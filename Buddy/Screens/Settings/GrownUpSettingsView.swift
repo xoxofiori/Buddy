@@ -39,7 +39,7 @@ struct GrownUpSettingsView: View {
 
                 section("Sound") {
                     Toggle("Sound effects", isOn: $soundOn)
-                    Toggle("Buddy's voice", isOn: $voiceOn)
+                    Toggle("\(Pet.current.name)'s voice", isOn: $voiceOn)
                 }
                 .tint(.coral)
 
@@ -53,8 +53,8 @@ struct GrownUpSettingsView: View {
                     .pickerStyle(.segmented)
                 }
 
-                section("Show Buddy's needs") {
-                    Text("Buddy gets hungry and muddy on his own over time. These skip the wait for a demo.")
+                section("Show \(Pet.current.name)'s needs") {
+                    Text("\(Pet.current.name) gets hungry and muddy on \(Pet.current.his) own over time. These skip the wait for a demo.")
                         .font(.buddy(15, .semibold))
                         .foregroundStyle(Color.deepTeal.opacity(0.6))
                     HStack(spacing: 10) {
@@ -68,7 +68,7 @@ struct GrownUpSettingsView: View {
                 }
 
                 section("Demo") {
-                    Text("Clears the name, bones, Buddy's outfit and today's progress, and goes back to the start.")
+                    Text("Clears the name, the pup, bones, outfits and today's progress, and goes back to the start.")
                         .font(.buddy(15, .semibold))
                         .foregroundStyle(Color.deepTeal.opacity(0.6))
                     BigButton(title: "Reset demo", color: .coral, textColor: .paper) { confirmReset = true }

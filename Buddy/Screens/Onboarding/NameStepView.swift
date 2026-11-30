@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Step 1: "Hi! I'm Buddy! What's your name?"
+/// Step 1: "Hi! I'm your new pup! What's your name?"
 struct NameStepView: View {
     let onBack: () -> Void
     let onNext: () -> Void
@@ -15,9 +15,13 @@ struct NameStepView: View {
         VStack(spacing: 0) {
             OnboardingTopBar(current: 0, onBack: onBack)
 
-            Text("Hi! I'm Buddy!")
+            Text("Hi! I'm your new pup!")
                 .font(.system(size: 40, weight: .black, design: .rounded))
                 .foregroundStyle(Color.deepTeal)
+                .multilineTextAlignment(.center)
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
+                .padding(.horizontal, 20)
                 .padding(.top, 8)
 
             BuddyView(pose: .waving)

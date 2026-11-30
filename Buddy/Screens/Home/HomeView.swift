@@ -70,6 +70,7 @@ struct HomeView: View {
                     now = Date()
                 }
                 .environment(\.buddyOutfit, store.state.outfit)
+                .environment(\.buddyLook, store.state.currentPet.look)
             }
         }
         .sheet(item: $sheet) { sheet in
@@ -86,6 +87,7 @@ struct HomeView: View {
                 }
             }
             .environment(\.buddyOutfit, store.state.outfit)
+                .environment(\.buddyLook, store.state.currentPet.look)
         }
         .task {
             // Needs drain slowly in real time (including while the app was closed),
@@ -164,6 +166,7 @@ struct HomeView: View {
                 now = Date()
             }
             .environment(\.buddyOutfit, store.state.outfit)
+                .environment(\.buddyLook, store.state.currentPet.look)
             .presentationDetents([.large])
             .presentationCornerRadius(36)
         case .heart:
@@ -232,7 +235,7 @@ private struct BuddyStage: View {
                 BuddyCollar(needs: needs)
             }
             .environment(\.buddyMud, isMuddy ? MudLayout.count(clean: needs.clean) : 0)
-            .accessibilityAction(named: "Show Buddy's heart", onTapHeart)
+            .accessibilityAction(named: "Show \(Pet.current.name)'s heart", onTapHeart)
             .overlay(alignment: .topTrailing) {
                 if speech == nil, !isAsleep, let want {
                     WantBubble(label: want.label, icon: want.icon, color: want.color) { onOpen(want.room) }
@@ -428,7 +431,7 @@ private struct WantBubble: View {
             .offset(y: bob ? -4 : 2)
         }
         .buttonStyle(SquishStyle())
-        .accessibilityLabel("Buddy is \(label.lowercased()). Tap to help him.")
+        .accessibilityLabel("\(Pet.current.name) is \(label.lowercased()). Tap to help \(Pet.current.him).")
         .onAppear {
             withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) { bob = true }
         }

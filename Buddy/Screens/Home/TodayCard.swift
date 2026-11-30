@@ -37,7 +37,7 @@ struct TodayCard: View {
             } label: {
                 HStack {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(Theme.say("Today with Buddy", older: "Today's plan"))
+                        Text(Theme.say("Today with \(Pet.current.name)", older: "Today's plan"))
                             .font(.buddy(22, .heavy))
                         Text("\(done.count) of \(items.count) done")
                             .font(.buddy(15, .bold))

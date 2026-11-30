@@ -7,6 +7,7 @@ final class GameStore {
     var state: GameState {
         didSet {
             guard state != oldValue else { return }
+            Pet.current = state.currentPet
             save()
         }
     }
@@ -16,6 +17,7 @@ final class GameStore {
     init(fileURL: URL = GameStore.defaultURL) {
         self.fileURL = fileURL
         self.state = GameStore.load(from: fileURL) ?? GameState()
+        Pet.current = state.currentPet
     }
 
     static var defaultURL: URL {
@@ -34,6 +36,7 @@ final class GameStore {
 
         var newState = SampleData.makeState()
         newState.kidName = state.kidName
+        newState.pet = state.pet
         newState.hasFinishedOnboarding = true
         newState.needsUpdatedAt = Date()
         state = newState

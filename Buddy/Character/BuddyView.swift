@@ -22,6 +22,8 @@ struct BuddyView<Collar: View>: View {
     @Environment(\.buddyOutfit) private var outfit
     /// Muddy spots when he needs a bath.
     @Environment(\.buddyMud) private var mud
+    /// Boy or girl pup (the girl has eyelashes and a pink bow).
+    @Environment(\.buddyLook) private var look
 
     // Always-on life
     @State private var poseStart = Date()
@@ -58,7 +60,7 @@ struct BuddyView<Collar: View>: View {
         .task { await blinkLoop() }
         .task { await fidgetLoop() }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Buddy the puppy")
+        .accessibilityLabel("\(Pet.current.name) the puppy")
     }
 
     // MARK: Drawing
@@ -106,6 +108,13 @@ struct BuddyView<Collar: View>: View {
 
             if let toy = outfit.toy { onCanvas(AccessoryArt(item: toy), size: size) }
 
+            // Capes, wings and jetpacks hang behind everything else and move with the body
+            if let back = outfit.back {
+                onCanvas(AccessoryArt(item: back), size: size)
+                    .scaleEffect(x: 1, y: breath, anchor: BuddyPivot.bodyBase)
+                    .offset(y: drop)
+            }
+
             part("buddy_tail")
                 .rotationEffect(.degrees(spec.tail), anchor: BuddyPivot.tailBase)
                 .animation(Self.spring, value: pose)
@@ -116,6 +125,7 @@ struct BuddyView<Collar: View>: View {
                 part("buddy_leg_left")
                 part("buddy_leg_right")
                 if mud > 0 { onCanvas(MudArt(count: mud, part: .legs), size: size) }
+                if let shoes = outfit.shoes { onCanvas(AccessoryArt(item: shoes), size: size) }
             }
             .scaleEffect(x: 1, y: legSquash, anchor: BuddyPivot.feet)
             .animation(Self.spring, value: pose)
@@ -163,11 +173,15 @@ struct BuddyView<Collar: View>: View {
                 .rotationEffect(.degrees(spec.earLeft), anchor: BuddyPivot.earLeft)
                 .animation(Self.spring, value: pose)
                 .rotationEffect(.degrees(fidgetEarLeft + earFlop), anchor: BuddyPivot.earLeft)
-            part("buddy_ear_right")
+            ZStack {
+                part("buddy_ear_right")
+                if look == .girl { onCanvas(BowArt(), size: size) }
+            }
                 .rotationEffect(.degrees(spec.earRight), anchor: BuddyPivot.earRight)
                 .animation(Self.spring, value: pose)
                 .rotationEffect(.degrees(fidgetEarRight - earFlop), anchor: BuddyPivot.earRight)
             part(eyes.rawValue)
+            if look == .girl { onCanvas(EyelashArt(eyes: eyes), size: size) }
             part(spec.brows.rawValue)
             part(mouth.rawValue)
             if mud > 0 { onCanvas(MudArt(count: mud, part: .head), size: size) }

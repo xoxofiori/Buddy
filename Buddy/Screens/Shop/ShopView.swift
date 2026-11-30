@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The Shop (opened from the toy box): hats, bandanas, glasses and toys bought with bones.
+/// The Shop (opened from the toy box): hats, glasses, neckwear, capes and wings, shoes and toys
+/// bought with bones.
 /// It's also Buddy's closet: owned things can be put on or taken off right here.
 /// Tapping any item tries it on Buddy first, so kids can see how it looks before buying.
 struct ShopView: View {
@@ -40,9 +41,12 @@ struct ShopView: View {
                 // Buddy under a little striped awning, showing off the outfit
                 ZStack(alignment: .top) {
                     Awning().frame(height: 34)
-                    BuddyView(pose: pose, height: 260)
+                    // Head to paws, so hats and shoes both show
+                    BuddyView(pose: pose)
                         .environment(\.buddyOutfit, preview)
-                        .padding(.top, 30)
+                        .padding(.top, 32)
+                        .padding(.bottom, 4)
+                        .frame(maxHeight: .infinity)
                     // Buddy's words go below his head so they never hide what he's trying on
                     if let speech {
                         SpeechBubble(text: speech)
@@ -54,7 +58,7 @@ struct ShopView: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
-                .frame(height: 300)
+                .frame(minHeight: 220, maxHeight: 300)
                 .background(StoryCard(shape: RoundedRectangle(cornerRadius: 28), fill: Color.sky.opacity(0.14)))
                 .clipShape(RoundedRectangle(cornerRadius: 28))
                 .overlay(alignment: .bottomLeading) {
@@ -72,8 +76,10 @@ struct ShopView: View {
 
                 tabs
 
+                // Two rows, so more things fit on screen at once
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 12) {
+                    LazyHGrid(rows: [GridItem(.fixed(ItemCard.height), spacing: 10),
+                                     GridItem(.fixed(ItemCard.height), spacing: 10)], spacing: 10) {
                         ForEach(ShopItem.items(in: category)) { item in
                             ItemCard(item: item,
                                      owned: store.owns(item),
@@ -86,8 +92,9 @@ struct ShopView: View {
                         }
                     }
                     .padding(.horizontal, 14)
-                    .padding(.vertical, 6)
+                    .padding(.vertical, 4)
                 }
+                .frame(height: ItemCard.height * 2 + 18)
 
                 Spacer(minLength: 0)
 
@@ -120,6 +127,7 @@ struct ShopView: View {
     }
 
     private var tabs: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
         HStack(spacing: 8) {
             ForEach(ShopCategory.allCases) { tab in
                 Button {
@@ -136,7 +144,7 @@ struct ShopView: View {
                         Text(tab.title).font(.buddy(13, .heavy))
                     }
                     .foregroundStyle(category == tab ? Color.paper : Color.deepTeal)
-                    .frame(maxWidth: .infinity, minHeight: Theme.minTap)
+                    .frame(width: 78, height: Theme.minTap)
                     .background(
                         RoundedRectangle(cornerRadius: 18)
                             .fill(category == tab ? Color.coral : Color.paper)
@@ -149,6 +157,8 @@ struct ShopView: View {
             }
         }
         .padding(.horizontal, 14)
+        .padding(.vertical, 6)
+        }
     }
 
     @ViewBuilder
@@ -217,6 +227,8 @@ struct ShopView: View {
 
 /// One item on the shelf: picture, name, and its price or "Owned" / "Wearing".
 private struct ItemCard: View {
+    static let height: CGFloat = 118
+
     let item: ShopItem
     let owned: Bool
     let wearing: Bool
@@ -226,23 +238,21 @@ private struct ItemCard: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 6) {
+            VStack(spacing: 3) {
                 AccessoryThumbnail(item: item)
-                    .frame(width: 96, height: 70)
+                    .frame(width: 84, height: 50)
                 Text(item.name)
-                    .font(.buddy(14, .heavy))
+                    .font(.buddy(13, .heavy))
                     .foregroundStyle(Color.deepTeal)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.center)
-                    .minimumScaleFactor(0.8)
-                    .frame(height: 36)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 badge
             }
-            .padding(10)
-            .frame(width: 122, height: 172)
-            .background(StoryCard(shape: RoundedRectangle(cornerRadius: 22)))
+            .padding(8)
+            .frame(width: 112, height: Self.height)
+            .background(StoryCard(shape: RoundedRectangle(cornerRadius: 18)))
             .overlay(
-                RoundedRectangle(cornerRadius: 22)
+                RoundedRectangle(cornerRadius: 18)
                     .strokeBorder(selected ? Color.coral : .clear, lineWidth: 4)
             )
         }
@@ -257,14 +267,14 @@ private struct ItemCard: View {
                 .font(.buddy(13, .heavy))
                 .foregroundStyle(Color.paper)
                 .padding(.horizontal, 10)
-                .padding(.vertical, 4)
+                .padding(.vertical, 3)
                 .background(Capsule().fill(Color.sprout.shade(-0.2)))
         } else if owned {
             Text("Owned")
                 .font(.buddy(13, .heavy))
                 .foregroundStyle(Color.deepTeal.opacity(0.6))
                 .padding(.horizontal, 10)
-                .padding(.vertical, 4)
+                .padding(.vertical, 3)
                 .background(Capsule().fill(Color.deepTeal.opacity(0.08)))
         } else {
             HStack(spacing: 4) {

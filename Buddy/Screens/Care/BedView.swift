@@ -75,9 +75,9 @@ struct BedView: View {
                     }
                     .buttonStyle(SquishStyle())
                     .position(x: w * 0.86, y: feet.y - 95)
-                    .accessibilityLabel(lightsOn ? "Turn off the lamp so Buddy can nap" : "Turn on the lamp to wake Buddy")
+                    .accessibilityLabel(lightsOn ? "Turn off the lamp so \(Pet.current.name) can nap" : "Turn on the lamp to wake \(Pet.current.name)")
 
-                    Text(lightsOn ? "Tap the lamp to turn off the lights" : "Shh… Buddy is napping")
+                    Text(lightsOn ? "Tap the lamp to turn off the lights" : "Shh… \(Pet.current.name) is napping")
                         .font(.buddy(17, .bold))
                         .foregroundStyle(lightsOn ? Color.deepTeal.opacity(0.75) : Color.paper)
                         .position(x: w / 2, y: h * 0.93)

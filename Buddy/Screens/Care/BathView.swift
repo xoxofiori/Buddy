@@ -147,7 +147,7 @@ struct BathView: View {
                 .opacity(soapInHand == soap ? 0.4 : 1)
                 .position(home)
                 .gesture(soapDrag(soap, buddy: buddy))
-                .accessibilityLabel("\(soap.name). Drag over Buddy to scrub")
+                .accessibilityLabel("\(soap.name). Drag over \(Pet.current.name) to scrub")
             }
 
             Button(action: rinse) {

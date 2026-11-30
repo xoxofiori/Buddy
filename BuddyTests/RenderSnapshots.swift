@@ -111,12 +111,20 @@ struct RenderSnapshots {
             Outfit(hat: .beanie, bandana: .starBandana, glasses: .starSunglasses, toy: .frisbee),
             Outfit(hat: .crown, toy: .rubberDuck),
             Outfit(toy: .teddy),
+            Outfit(hat: .headphones, glasses: .aviators, back: .jetpack, shoes: .sneakers, toy: .gameController),
+            Outfit(hat: .wizardHat, bandana: .goldMedal, back: .heroCape, shoes: .highTops, toy: .skateboard),
+            Outfit(hat: .flowerCrown, bandana: .bowTie, glasses: .squareGlasses, back: .butterflyWings, shoes: .rainBoots, toy: .soccerBall),
+            Outfit(hat: .bucketHat, bandana: .cozyScarf, toy: .basketball),
         ]
-        let grid = HStack(spacing: 10) {
+        let grid = LazyVGrid(columns: Array(repeating: GridItem(.fixed(240), spacing: 10), count: 5), spacing: 10) {
             ForEach(looks.indices, id: \.self) { i in
                 BuddyView(pose: .idle, height: 300).environment(\.buddyOutfit, looks[i])
             }
+            // Girl pup, and the squat (shoes squash with the legs)
+            BuddyView(pose: .idle, height: 300).environment(\.buddyOutfit, looks[7]).environment(\.buddyLook, .girl)
+            BuddyView(pose: .squat, height: 300).environment(\.buddyOutfit, looks[6])
         }
+        .frame(width: 1260)
         .padding(20)
         .background(Color.cream)
         try save(grid, to: dir.appending(path: "outfits.png"))
@@ -147,6 +155,7 @@ struct RenderSnapshots {
         let screens: [(String, AnyView)] = [
             ("welcome", AnyView(ZStack { OnboardingScene(); WelcomeStepView {} })),
             ("name", AnyView(ZStack { OnboardingScene(hillTop: 0.6); NameStepView(onBack: {}, onNext: {}) })),
+            ("pup", AnyView(ZStack { OnboardingScene(hillTop: 0.6); PupStepView(onBack: {}, onNext: {}) })),
             ("code", AnyView(ZStack { OnboardingScene(hillTop: 0.6); CodeStepView(onBack: {}) })),
         ]
         for (name, view) in screens {
@@ -173,6 +182,29 @@ struct RenderSnapshots {
         store.state.needs.clean = 0.2
         try save(HomeView(forcedTime: .day).environment(store).fontDesign(Theme.isCalm ? nil : .rounded).frame(width: 402, height: 874),
                  to: dir.appending(path: "home-hungry-muddy.png"))
+    }
+
+    /// Boy and girl pups (the girl has eyelashes and a pink bow on her right ear).
+    @Test func petLooks() throws {
+        guard let dir = renderDir else { return }
+        let poses: [BuddyPose] = [.idle, .waving, .sleeping, .needsCare, .squat]
+        let grid = VStack(spacing: 10) {
+            ForEach(PetLook.allCases, id: \.self) { look in
+                HStack(spacing: 6) {
+                    ForEach(poses, id: \.self) { pose in
+                        BuddyView(pose: pose, height: 300).environment(\.buddyLook, look)
+                    }
+                }
+            }
+            HStack {
+                BuddyView(pose: .idle, height: 700).environment(\.buddyLook, .girl)
+                BuddyView(pose: .idle, height: 700).environment(\.buddyLook, .girl)
+                    .environment(\.buddyOutfit, Outfit(hat: .partyHat, bandana: .redBandana, glasses: .roundGlasses))
+            }
+        }
+        .padding(20)
+        .background(Color.cream)
+        try save(grid, to: dir.appending(path: "pet-looks.png"))
     }
 
     /// The same screens in the playful (kid) and calm (older) styles, side by side.

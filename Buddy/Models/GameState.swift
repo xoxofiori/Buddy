@@ -4,6 +4,8 @@ import Foundation
 struct GameState: Codable, Equatable {
     var kidName: String = ""
     var hasFinishedOnboarding = false
+    /// The pup's name and look, picked in onboarding. Optional so older saves still load.
+    var pet: Pet?
 
     var patient: Patient?
     var plan: RecoveryPlan?
@@ -24,10 +26,15 @@ struct GameState: Codable, Equatable {
     var lastUpdated = Date()
 
     enum CodingKeys: String, CodingKey {
-        case kidName, hasFinishedOnboarding, patient, plan
+        case kidName, hasFinishedOnboarding, pet, patient, plan
         case bones = "coins"
         case needs, needsUpdatedAt, history, ownedItemIDs, equippedItemIDs, today, lastUpdated
     }
+}
+
+extension GameState {
+    /// The pup, or Buddy (a boy) before one is picked.
+    var currentPet: Pet { pet ?? .standard }
 }
 
 /// Today's finished items and totals. Starts fresh each day.

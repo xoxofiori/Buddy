@@ -52,7 +52,7 @@ struct CelebrationView: View {
 
                 Spacer(minLength: 0)
 
-                BigButton(title: Theme.say("Back to Buddy", older: "Done"), color: Theme.isCalm ? .deepTeal : .coral, textColor: .paper, action: onDone)
+                BigButton(title: Theme.say("Back to \(Pet.current.name)", older: "Done"), color: Theme.isCalm ? .deepTeal : .coral, textColor: .paper, action: onDone)
                     .padding(.horizontal, 24)
                     .padding(.bottom, 10)
             }

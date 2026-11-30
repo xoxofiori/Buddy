@@ -22,6 +22,38 @@ struct OnboardingTests {
         #expect(store.state.adherence > 0.5 && store.state.adherence < 1)
     }
 
+    @Test func pickedPupIsKeptThroughTheCodeAndSaved() throws {
+        let (store, url) = tempStore()
+        store.state.kidName = "Maya"
+        store.state.pet = Pet(name: "Daisy", look: .girl)
+        #expect(store.redeem(code: "BUDDY123"))
+        #expect(store.state.pet == Pet(name: "Daisy", look: .girl))
+        let reloaded = GameStore(fileURL: url)
+        #expect(reloaded.state.currentPet.name == "Daisy")
+        #expect(reloaded.state.currentPet.look == .girl)
+        #expect(reloaded.state.currentPet.his == "her")
+    }
+
+    @Test func savesFromBeforePupsLoadAsBuddy() throws {
+        let (store, url) = tempStore()
+        store.state.kidName = "Maya"
+        _ = store.redeem(code: "BUDDY123")
+        // Remove the pet from the saved file, like a save from an older build.
+        var json = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [String: Any]
+        json["pet"] = nil
+        try JSONSerialization.data(withJSONObject: json).write(to: url)
+        let reloaded = GameStore(fileURL: url)
+        #expect(reloaded.state.kidName == "Maya")
+        #expect(reloaded.state.currentPet == .standard)
+    }
+
+    @Test func startOverForgetsThePup() {
+        let (store, _) = tempStore()
+        store.state.pet = Pet(name: "Rex", look: .boy)
+        store.reset()
+        #expect(store.state.pet == nil)
+    }
+
     @Test func otherCodesDoNothing() {
         let (store, _) = tempStore()
         #expect(!store.redeem(code: "HELLO"))
@@ -328,6 +360,24 @@ struct ShopTests {
         s.toggleWearing(.partyHat)
         #expect(s.state.outfit.hat == nil)
         #expect(s.state.outfit.glasses == .roundGlasses)
+    }
+
+    @Test func capesShoesAndHatsAreWornTogetherOneOfEachKind() {
+        var o = Outfit()
+        o = o.wearing(.heroCape).wearing(.sneakers).wearing(.wizardHat).wearing(.goldMedal)
+        #expect(o == Outfit(hat: .wizardHat, bandana: .goldMedal, back: .heroCape, shoes: .sneakers))
+        // A second back item or pair of shoes replaces the first
+        o = o.wearing(.jetpack).wearing(.rainBoots)
+        #expect(o.back == .jetpack && o.shoes == .rainBoots && o.items.count == 4)
+        // Saved ids round-trip
+        #expect(Outfit(ids: o.items.map(\.rawValue)) == o)
+    }
+
+    @Test func everyShelfHasThingsToBuy() {
+        for category in ShopCategory.allCases {
+            #expect(ShopItem.items(in: category).count >= 3)
+        }
+        #expect(ShopItem.allCases.allSatisfy { $0.price > 0 })
     }
 
     @Test func cantWearWhatYouDontOwn() {

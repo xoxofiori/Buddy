@@ -53,7 +53,7 @@ struct ExerciseSessionView: View {
             Button("Stop for now", role: .destructive, action: leave)
             Button("Keep going", role: .cancel) {}
         } message: {
-            Text("That's okay! Buddy will be here when you're ready.")
+            Text("That's okay! \(Pet.current.name) will be here when you're ready.")
         }
     }
 
@@ -82,7 +82,7 @@ struct ExerciseDemoView: View {
             Text(session.kind.title)
                 .font(.buddyTitle)
                 .foregroundStyle(Color.deepTeal)
-            Text("Watch Buddy!")
+            Text("Watch \(Pet.current.name)!")
                 .font(.buddyHeader)
                 .foregroundStyle(Color.coral)
 
@@ -103,7 +103,7 @@ struct ExerciseDemoView: View {
                     Chip(text: "\(session.exercise.reps) reps each")
                 }
                 if session.practice {
-                    Text("No camera here, so Buddy will pretend to be you (practice mode).")
+                    Text("No camera here, so \(Pet.current.name) will pretend to be you (practice mode).")
                         .font(.buddy(14, .semibold))
                         .foregroundStyle(Color.deepTeal.opacity(0.6))
                         .multilineTextAlignment(.center)
@@ -291,7 +291,7 @@ struct FollowAlong: View {
             }
         }
         .overlay(alignment: .bottom) {
-            Text("Follow Buddy!")
+            Text("Follow \(Pet.current.name)!")
                 .font(.buddy(15, .heavy))
                 .foregroundStyle(Color.deepTeal.opacity(0.55))
                 .padding(.bottom, 6)
@@ -300,7 +300,7 @@ struct FollowAlong: View {
             StoryCard(shape: RoundedRectangle(cornerRadius: 30), fill: Color.sky.opacity(0.18))
         )
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Buddy and a stick figure showing \(kind.title.lowercased())")
+        .accessibilityLabel("\(Pet.current.name) and a stick figure showing \(kind.title.lowercased())")
     }
 }
 
@@ -348,7 +348,7 @@ private struct FramingCard: View {
             Text("Prop up your phone and step back")
                 .font(.buddy(22, .heavy))
                 .multilineTextAlignment(.center)
-            Text("Buddy starts counting when he can see you from head to toe.")
+            Text("\(Pet.current.name) starts counting when \(Pet.current.he) can see you from head to toe.")
                 .font(.buddy(16, .semibold))
                 .foregroundStyle(Color.deepTeal.opacity(0.65))
                 .multilineTextAlignment(.center)
@@ -443,10 +443,10 @@ private struct CameraHelpCard: View {
             Image(systemName: "camera.fill")
                 .font(.system(size: 30, weight: .bold))
                 .foregroundStyle(Color.coral)
-            Text("Buddy needs the camera to count your reps.")
+            Text("\(Pet.current.name) needs the camera to count your reps.")
                 .font(.buddy(18, .heavy))
                 .multilineTextAlignment(.center)
-            Text("Ask a grown-up to turn on the camera for Buddy in Settings.")
+            Text("Ask a grown-up to turn on the camera for \(Pet.current.name) in Settings.")
                 .font(.buddy(15, .semibold))
                 .foregroundStyle(Color.deepTeal.opacity(0.65))
                 .multilineTextAlignment(.center)

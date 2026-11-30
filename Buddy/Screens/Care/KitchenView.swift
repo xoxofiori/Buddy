@@ -53,7 +53,7 @@ struct KitchenView: View {
                             .position(x: w / 2, y: buddy.rect.minY + 20)
                     }
 
-                    Text(held == nil ? "Drag a snack to Buddy's mouth!" : "Over here! Yum!")
+                    Text(held == nil ? "Drag a snack to \(Pet.current.name)'s mouth!" : "Over here! Yum!")
                         .font(.buddy(16, .bold))
                         .foregroundStyle(Color.deepTeal.opacity(0.8))
                         .padding(.horizontal, 14)

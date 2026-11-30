@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Step 2: type the code your PT gave you. BUDDY123 loads the demo plan.
+/// Step 3: type the code your PT gave you. BUDDY123 loads the demo plan.
 struct CodeStepView: View {
     let onBack: () -> Void
 
@@ -13,9 +13,9 @@ struct CodeStepView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            OnboardingTopBar(current: 1, onBack: onBack)
+            OnboardingTopBar(current: 2, onBack: onBack)
 
-            Text("Nice to meet you,\n\(store.state.kidName)!")
+            Text("Almost there,\n\(store.state.kidName)!")
                 .font(.system(size: 34, weight: .black, design: .rounded))
                 .foregroundStyle(Color.deepTeal)
                 .multilineTextAlignment(.center)
@@ -42,7 +42,7 @@ struct CodeStepView: View {
                     .onChange(of: code) { if showError { withAnimation(Theme.bouncy) { showError = false } } }
 
                 if showError {
-                    Text("Hmm, Buddy doesn't know that code yet. Ask your PT and try again!")
+                    Text("Hmm, \(store.state.currentPet.name) doesn't know that code yet. Ask your PT and try again!")
                         .font(.buddy(17, .bold))
                         .foregroundStyle(Color.coral.shade(-0.15))
                         .multilineTextAlignment(.center)

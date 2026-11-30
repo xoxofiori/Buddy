@@ -77,7 +77,7 @@ extension ExerciseKind {
 
     /// What Buddy says if he can't see the joints he needs.
     var stepBackCue: String {
-        self == .armRaises ? "Step back so Buddy can see you." : "Step back so Buddy can see your knees."
+        self == .armRaises ? "Step back so \(Pet.current.name) can see you." : "Step back so \(Pet.current.name) can see your knees."
     }
 
     /// Simple instructions shown and spoken during the demo.
