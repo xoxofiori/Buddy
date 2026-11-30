@@ -17,7 +17,7 @@ struct CelebrationView: View {
             Confetti().ignoresSafeArea()
 
             VStack(spacing: 14) {
-                Text("You did it, \(kidName)!")
+                Text(Theme.say("You did it, \(kidName)!", older: "Nice work, \(kidName)"))
                     .font(.buddyTitle)
                     .foregroundStyle(Color.deepTeal)
                     .multilineTextAlignment(.center)
@@ -52,7 +52,7 @@ struct CelebrationView: View {
 
                 Spacer(minLength: 0)
 
-                BigButton(title: "Back to Buddy", color: .coral, textColor: .paper, action: onDone)
+                BigButton(title: Theme.say("Back to Buddy", older: "Done"), color: Theme.isCalm ? .deepTeal : .coral, textColor: .paper, action: onDone)
                     .padding(.horizontal, 24)
                     .padding(.bottom, 10)
             }

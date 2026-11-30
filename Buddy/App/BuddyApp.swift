@@ -9,7 +9,7 @@ struct BuddyApp: App {
         WindowGroup {
             RootView()
                 .environment(store)
-                .fontDesign(.rounded)
+                .fontDesign(Theme.isCalm ? nil : .rounded)
                 .tint(.deepTeal)
         }
     }

@@ -21,23 +21,49 @@ extension Color {
     }
 }
 
-/// Chunky SF Rounded type sizes used across the app.
+/// How grown-up the interface looks. Buddy's art is the same in both.
+/// - playful: chunky SF Rounded, bright fills, bouncy (younger kids)
+/// - calm: lighter weights, SF Rounded only for headings, softer motion and fewer "!" (older kids)
+enum AppStyle: String, Codable, CaseIterable {
+    case playful, calm
+}
+
+/// SF Rounded type sizes used across the app. In the calm style everything is a step
+/// lighter and a little smaller, and only headings stay rounded.
 extension Font {
     static func buddy(_ size: CGFloat, _ weight: Font.Weight = .bold) -> Font {
-        .system(size: size, weight: weight, design: .rounded)
+        guard Theme.isCalm else { return .system(size: size, weight: weight, design: .rounded) }
+        let heading = size >= 22
+        let lighter: Font.Weight
+        if weight == .heavy || weight == .black { lighter = heading ? .bold : .semibold }
+        else if weight == .bold { lighter = .semibold }
+        else if weight == .semibold { lighter = .medium }
+        else { lighter = weight }
+        return .system(size: (size * (heading ? 0.88 : 0.95)).rounded(), weight: lighter,
+                       design: heading ? .rounded : .default)
     }
 
-    static let buddyTitle  = buddy(40, .heavy)
-    static let buddyHeader = buddy(28, .bold)
-    static let buddyBody   = buddy(20, .semibold)
-    static let buddyButton = buddy(24, .heavy)
+    static var buddyTitle: Font  { buddy(40, .heavy) }
+    static var buddyHeader: Font { buddy(28, .bold) }
+    static var buddyBody: Font   { buddy(20, .semibold) }
+    static var buddyButton: Font { buddy(24, .heavy) }
 }
 
 enum Theme {
+    /// The look for this app run (see `AppStyle`). Calm is the default so the app suits a wide
+    /// age range; playful is kept for comparison renders.
+    static var style: AppStyle = .calm
+    static var isCalm: Bool { style == .calm }
+
     /// Smallest tap target for small hands.
     static let minTap: CGFloat = 60
-    static let corner: CGFloat = 28
-    static let bouncy = Animation.spring(response: 0.4, dampingFraction: 0.6)
+    static var corner: CGFloat { isCalm ? 18 : 28 }
+    static var bouncy: Animation {
+        isCalm ? .spring(response: 0.35, dampingFraction: 0.85) : .spring(response: 0.4, dampingFraction: 0.6)
+    }
+
+    /// Pick the words for the current style: `kid` for playful, `older` for calm.
+    static func say(_ kid: String, older: String) -> String { isCalm ? older : kid }
 }
 
 extension Color {
@@ -82,7 +108,7 @@ struct StoryCard<S: InsettableShape>: View {
             .fill(fill)
             .overlay(PaperTexture(opacity: 0.035).clipShape(shape))
             .overlay(shape.strokeBorder(Color.deepTeal.opacity(0.06), lineWidth: 1))
-            .shadow(color: .deepTeal.opacity(0.12), radius: 12, x: 0, y: 6)
+            .shadow(color: .deepTeal.opacity(Theme.isCalm ? 0.07 : 0.12), radius: Theme.isCalm ? 8 : 12, x: 0, y: Theme.isCalm ? 3 : 6)
     }
 }
 

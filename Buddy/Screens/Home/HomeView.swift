@@ -107,7 +107,7 @@ struct HomeView: View {
 
     private var topBar: some View {
         HStack {
-            Text("Hi \(store.state.kidName)!")
+            Text(Theme.say("Hi \(store.state.kidName)!", older: "Hey, \(store.state.kidName)"))
                 .font(.buddy(26, .heavy))
                 .foregroundStyle(time == .night ? Color.paper : Color.deepTeal)
                 .lineLimit(1)

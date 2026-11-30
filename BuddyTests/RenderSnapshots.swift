@@ -6,6 +6,7 @@ import Testing
 /// Only runs when RENDER_DIR is set, e.g.
 /// `TEST_RUNNER_RENDER_DIR=/some/folder xcodebuild test ...`
 @MainActor
+@Suite(.serialized)
 struct RenderSnapshots {
     private var renderDir: URL? {
         ProcessInfo.processInfo.environment["RENDER_DIR"].map { URL(filePath: $0) }
@@ -35,7 +36,7 @@ struct RenderSnapshots {
         for time in TimeOfDay.allCases {
             let home = HomeView(forcedTime: time)
                 .environment(store)
-                .fontDesign(.rounded)
+                .fontDesign(Theme.isCalm ? nil : .rounded)
                 .frame(width: 402, height: 874)
             try save(home, to: dir.appending(path: "home-\(time.rawValue).png"))
         }
@@ -55,7 +56,7 @@ struct RenderSnapshots {
         for (name, view) in rooms {
             let screen = view
                 .environment(store)
-                .fontDesign(.rounded)
+                .fontDesign(Theme.isCalm ? nil : .rounded)
                 .frame(width: 402, height: 874)
             try save(screen, to: dir.appending(path: "room-\(name).png"))
         }
@@ -68,7 +69,7 @@ struct RenderSnapshots {
         _ = store.redeem(code: "BUDDY123")
         for planned in store.state.plan?.exercises ?? [] {
             let demo = ExerciseSessionView(exercise: planned, kidName: "Maya", practice: true) {}
-            try save(demo.environment(store).fontDesign(.rounded).frame(width: 402, height: 874),
+            try save(demo.environment(store).fontDesign(Theme.isCalm ? nil : .rounded).frame(width: 402, height: 874),
                      to: dir.appending(path: "exercise-\(planned.kind.rawValue)-demo.png"))
 
             let session = ExerciseSession(exercise: planned, kidName: "Maya", practice: true)
@@ -78,18 +79,18 @@ struct RenderSnapshots {
             let framing = ExerciseSession(exercise: planned, kidName: "Maya", practice: true)
             framing.preview(phase: .framing, frame: nil)
             try save(ExerciseActiveView(session: framing) {}.background(Color.cream)
-                        .environment(store).fontDesign(.rounded).frame(width: 402, height: 874),
+                        .environment(store).fontDesign(Theme.isCalm ? nil : .rounded).frame(width: 402, height: 874),
                      to: dir.appending(path: "exercise-\(planned.kind.rawValue)-framing.png"))
             let active = ExerciseActiveView(session: session) {}
                 .background(Color.cream)
-            try save(active.environment(store).fontDesign(.rounded).frame(width: 402, height: 874),
+            try save(active.environment(store).fontDesign(Theme.isCalm ? nil : .rounded).frame(width: 402, height: 874),
                      to: dir.appending(path: "exercise-\(planned.kind.rawValue)-active.png"))
         }
         let celebration = CelebrationView(kind: .armRaises, kidName: "Maya",
                                           result: ExerciseResult(reps: 20, inTargetReps: 18, tries: 21),
                                           reward: ExerciseReward(bones: 38, goldenBones: 18)) {}
             .background(Color.cream)
-        try save(celebration.environment(store).fontDesign(.rounded).frame(width: 402, height: 874),
+        try save(celebration.environment(store).fontDesign(Theme.isCalm ? nil : .rounded).frame(width: 402, height: 874),
                  to: dir.appending(path: "exercise-celebration.png"))
     }
 
@@ -100,7 +101,7 @@ struct RenderSnapshots {
         _ = store.redeem(code: "BUDDY123")
         _ = store.buy(.partyHat)
         _ = store.buy(.redBandana)
-        try save(ShopView {}.environment(store).fontDesign(.rounded).frame(width: 402, height: 874),
+        try save(ShopView {}.environment(store).fontDesign(Theme.isCalm ? nil : .rounded).frame(width: 402, height: 874),
                  to: dir.appending(path: "shop.png"))
 
         // Every item on Buddy
@@ -128,14 +129,15 @@ struct RenderSnapshots {
         _ = store.redeem(code: "BUDDY123")
         store.finishExercise(.armRaises, result: ExerciseResult(reps: 20, inTargetReps: 18, tries: 21))
         func shot(_ view: some View, _ name: String) throws {
-            try save(view.environment(store).fontDesign(.rounded).frame(width: 402, height: 874),
+            try save(view.environment(store).fontDesign(Theme.isCalm ? nil : .rounded).frame(width: 402, height: 874),
                      to: dir.appending(path: name))
         }
         try shot(CheckInView {}, "checkin.png")
         try shot(GrownUpSettingsView(timeOverride: .constant(nil)) {}, "settings.png")
         store.checkIn(pain: 2)
         // Progress is in a scroll view (which snapshots can't draw), so render its content tall.
-        try shot(ProgressScreen {}.frame(height: 1300), "progress.png")
+        try save(ProgressScreen(onClose: {}, scrolls: false).environment(store).fontDesign(Theme.isCalm ? nil : .rounded).frame(width: 402, height: 1250),
+                 to: dir.appending(path: "progress.png"))
     }
 
     @Test func onboardingScreens() throws {
@@ -148,7 +150,7 @@ struct RenderSnapshots {
             ("code", AnyView(ZStack { OnboardingScene(hillTop: 0.6); CodeStepView(onBack: {}) })),
         ]
         for (name, view) in screens {
-            try save(view.environment(store).fontDesign(.rounded).frame(width: 402, height: 874),
+            try save(view.environment(store).fontDesign(Theme.isCalm ? nil : .rounded).frame(width: 402, height: 874),
                      to: dir.appending(path: "onboarding-\(name).png"))
         }
     }
@@ -169,8 +171,55 @@ struct RenderSnapshots {
         _ = store.redeem(code: "BUDDY123")
         store.state.needs.hunger = 0.15
         store.state.needs.clean = 0.2
-        try save(HomeView(forcedTime: .day).environment(store).fontDesign(.rounded).frame(width: 402, height: 874),
+        try save(HomeView(forcedTime: .day).environment(store).fontDesign(Theme.isCalm ? nil : .rounded).frame(width: 402, height: 874),
                  to: dir.appending(path: "home-hungry-muddy.png"))
+    }
+
+    /// The same screens in the playful (kid) and calm (older) styles, side by side.
+    @Test func styleComparison() throws {
+        guard let dir = renderDir else { return }
+        let original = Theme.style
+        defer { Theme.style = original }
+        let store = GameStore(fileURL: FileManager.default.temporaryDirectory.appending(path: "style-\(UUID()).json"))
+        store.state.kidName = "Maya"
+        _ = store.redeem(code: "BUDDY123")
+        store.finishExercise(.armRaises, result: ExerciseResult(reps: 20, inTargetReps: 18, tries: 21))
+        store.checkIn(pain: 3)
+        let screens: [(String, CGFloat, () -> AnyView)] = [
+            ("home", 874, { AnyView(HomeView(forcedTime: .day)) }),
+            ("checkin", 874, { AnyView(CheckInView {}) }),
+            ("progress", 1250, { AnyView(ProgressScreen(onClose: {}, scrolls: false)) }),
+            ("celebration", 874, { AnyView(CelebrationView(kind: .armRaises, kidName: "Maya",
+                                                           result: ExerciseResult(reps: 20, inTargetReps: 18, tries: 21),
+                                                           reward: ExerciseReward(bones: 38, goldenBones: 18)) {}.background(Color.cream)) }),
+        ]
+        for (name, height, make) in screens {
+            var images: [UIImage] = []
+            for style in [AppStyle.playful, .calm] {
+                Theme.style = style
+                let view = make().environment(store).fontDesign(style == .calm ? nil : .rounded).frame(width: 402, height: height)
+                let renderer = ImageRenderer(content: view)
+                renderer.scale = 2
+                if let image = renderer.uiImage { images.append(image) }
+            }
+            Theme.style = original
+            guard images.count == 2 else { Issue.record("Render failed"); continue }
+            let pair = HStack(alignment: .top, spacing: 24) {
+                ForEach(0..<2) { i in
+                    VStack(spacing: 10) {
+                        Text(i == 0 ? "Now (younger kids)" : "Older kids")
+                            .font(.system(size: 22, weight: .bold))
+                            .foregroundStyle(Color.deepTeal)
+                        Image(uiImage: images[i]).resizable().frame(width: 402, height: height)
+                            .clipShape(RoundedRectangle(cornerRadius: 24))
+                            .shadow(color: .black.opacity(0.15), radius: 8, y: 3)
+                    }
+                }
+            }
+            .padding(24)
+            .background(Color(white: 0.93))
+            try save(pair, to: dir.appending(path: "style-\(name).png"))
+        }
     }
 
     private func save(_ view: some View, to url: URL) throws {

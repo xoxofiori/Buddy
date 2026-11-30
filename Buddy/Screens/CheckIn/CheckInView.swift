@@ -20,7 +20,8 @@ struct CheckInView: View {
                 Spacer()
             }
 
-            Text(saved ? "Thanks, \(store.state.kidName)!" : "How's your knee?")
+            Text(saved ? Theme.say("Thanks, \(store.state.kidName)!", older: "Thanks, \(store.state.kidName)")
+                       : Theme.say("How's your knee?", older: "How's your knee today?"))
                 .font(.buddyTitle)
                 .foregroundStyle(Color.deepTeal)
                 .multilineTextAlignment(.center)
@@ -38,7 +39,7 @@ struct CheckInView: View {
 
             if let pain {
                 VStack(spacing: 2) {
-                    Text(PainScale.face(pain)).font(.system(size: 54))
+                    Text(PainScale.face(pain)).font(.system(size: Theme.isCalm ? 34 : 54))
                     Text(PainScale.words(pain))
                         .font(.buddy(22, .heavy))
                         .foregroundStyle(PainScale.color(pain).shade(-0.35))
@@ -46,7 +47,7 @@ struct CheckInView: View {
                 .transition(.scale(scale: 0.6).combined(with: .opacity))
                 .id(pain)
             } else {
-                Text("Tap how much it hurts today")
+                Text(Theme.say("Tap how much it hurts today", older: "Rate your pain from 1 to 10"))
                     .font(.buddyBody)
                     .foregroundStyle(Color.deepTeal.opacity(0.65))
                     .frame(height: 90)
@@ -67,9 +68,9 @@ struct CheckInView: View {
                         .foregroundStyle(Color.sunny.shade(-0.35))
                         .transition(.scale.combined(with: .opacity))
                 }
-                BigButton(title: "Back to Buddy", color: .coral, textColor: .paper, action: onClose)
+                BigButton(title: Theme.say("Back to Buddy", older: "Done"), color: Theme.isCalm ? .deepTeal : .coral, textColor: .paper, action: onClose)
             } else {
-                BigButton(title: "That's how it feels", color: .coral, textColor: .paper, action: save)
+                BigButton(title: Theme.say("That's how it feels", older: "Save"), color: Theme.isCalm ? .deepTeal : .coral, textColor: .paper, action: save)
                     .disabled(pain == nil)
             }
         }
@@ -81,7 +82,7 @@ struct CheckInView: View {
         .task {
             pain = store.state.today.flatMap { Calendar.current.isDateInToday($0.date) ? $0.pain : nil }
             try? await Task.sleep(for: .seconds(0.4))
-            BuddyVoice.shared.say("How's your knee today? Tap how much it hurts.")
+            BuddyVoice.shared.say(Theme.say("How's your knee today? Tap how much it hurts.", older: "How's your knee today?"))
         }
     }
 
@@ -106,20 +107,26 @@ struct CheckInView: View {
                             pain = n
                         } label: {
                             VStack(spacing: 0) {
-                                Text(PainScale.face(n)).font(.system(size: 22))
-                                Text("\(n)").font(.buddy(20, .heavy))
+                                if Theme.isCalm {
+                                    // Older kids: the number is the answer, the face is a small hint.
+                                    Text("\(n)").font(.buddy(24, .heavy))
+                                    Text(PainScale.face(n)).font(.system(size: 13))
+                                } else {
+                                    Text(PainScale.face(n)).font(.system(size: 22))
+                                    Text("\(n)").font(.buddy(20, .heavy))
+                                }
                             }
                             .foregroundStyle(Color.deepTeal)
                             .frame(maxWidth: .infinity, minHeight: 64)
                             .background(
-                                RoundedRectangle(cornerRadius: 18)
-                                    .fill(PainScale.color(n).opacity(pain == n ? 1 : 0.35))
+                                RoundedRectangle(cornerRadius: Theme.isCalm ? 12 : 18)
+                                    .fill(PainScale.color(n).opacity(pain == n ? 1 : (Theme.isCalm ? 0.22 : 0.35)))
                             )
                             .overlay(
-                                RoundedRectangle(cornerRadius: 18)
+                                RoundedRectangle(cornerRadius: Theme.isCalm ? 12 : 18)
                                     .strokeBorder(Color.deepTeal, lineWidth: pain == n ? 3 : 0)
                             )
-                            .scaleEffect(pain == n ? 1.08 : 1)
+                            .scaleEffect(pain == n ? (Theme.isCalm ? 1.03 : 1.08) : 1)
                         }
                         .buttonStyle(SquishStyle())
                         .accessibilityLabel("\(n), \(PainScale.words(n))")
@@ -128,9 +135,9 @@ struct CheckInView: View {
                 }
             }
             HStack {
-                Text("Hardly at all")
+                Text(Theme.say("Hardly at all", older: "1 = no pain"))
                 Spacer()
-                Text("The most")
+                Text(Theme.say("The most", older: "10 = worst pain"))
             }
             .font(.buddy(14, .bold))
             .foregroundStyle(Color.deepTeal.opacity(0.55))
@@ -144,9 +151,10 @@ struct CheckInView: View {
         saved = true
         let text: String
         switch pain {
-        case 1...3: text = "Yay! Your knee is getting stronger!"
-        case 4...6: text = "Thanks for telling me. Let's go gently today."
-        default: text = "Thanks for being brave. Please tell a grown-up or Dr. Lee too."
+        case 1...3: text = Theme.say("Yay! Your knee is getting stronger!", older: "Nice. Your knee is getting stronger.")
+        case 4...6: text = Theme.say("Thanks for telling me. Let's go gently today.", older: "Thanks. Take it easy today.")
+        default: text = Theme.say("Thanks for being brave. Please tell a grown-up or Dr. Lee too.",
+                                  older: "Thanks for telling me. Let a parent or Dr. Lee know too.")
         }
         reply = text
         BuddyVoice.shared.say(text)

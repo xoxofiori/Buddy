@@ -13,9 +13,13 @@ An iPhone app physical therapists give to kid patients. The kid takes care of a 
 
 ## Design rules
 - Palette ("soft, sunny, never neon"): Sky `#5DB6E8`, Sprout `#B5DD7A`, Coral `#E8765A`, Sunny `#FFB547`, Lavender `#D9D2F2`, Cream `#FFF6E5`, Paper `#FFFDF8`, Deep Teal `#24403E` (dark text/buttons)
-- Font: SF Rounded (`.fontDesign(.rounded)`), chunky weights, big text
+- **Look: "calm" style by default** so the app suits a wide age range (about 8–14), not just young kids. Buddy's art and the backyard stay the same; the interface around them is calmer. All of it comes from `AppStyle` / `Theme.style` in `Components/Theme.swift` (the older "playful" style is kept only for comparison renders):
+  - Type: `Font.buddy(...)` is a step lighter and a little smaller; SF Rounded for headings (22pt+), regular SF Pro for smaller text.
+  - Buttons: dark teal rounded rectangles with short labels ("Start", "Save", "Done"), no hard drop shadow. Smaller corners, softer shadows, gentler springs.
+  - Words: friendly but not babyish, few exclamation marks ("Hey, Maya", "Today's plan", "Your progress", "Nice work, Maya"). Use `Theme.say(kid, older:)` for any line that differs between styles.
+  - Knee check-in: the number is the main thing, the face a small hint ("1 = no pain", "10 = worst pain"). Done tiles show a green check.
 - Big tap targets (min 60pt) for small hands. Every action has bouncy spring animations and a sound or haptic.
-- Feedback copy is always encouraging. Never say "wrong." Examples: "Great bend! Keep going!", "Almost! Go a little lower.", "Step back so Buddy can see your knees."
+- Feedback copy is always encouraging, in a calm, not-babyish voice. Never say "wrong." Examples: "Great bend! Keep going!", "Almost! Go a little lower.", "Step back so Buddy can see your knees."
 - Buddy is an **original** cartoon labrador (golden, floppy ears, round and friendly). Don't copy Talking Tom's artwork, name or sounds, but use Tom as the reference for how human-like Buddy should be. Buddy stands upright on two legs, has arms and hands, and has an expressive, almost human face (big eyes, eyebrows, a mouth that smiles, talks and yawns). He moves like a person, so he can demo exercises the way a kid would do them: raising his arms, squatting, and so on.
 - **Buddy is built from Fiori's art, not drawn in code.** Follow `BuddyCharacter/CHARACTER.md` exactly: the PDF parts in `Assets.xcassets` (Preserve Vector Data, single scale) are stacked in `Buddy/Character/BuddyView.swift` and only rotated, scaled or swapped (layer order, pivots, poses, blink, breathing, tail). Never redraw or offset parts. Poses: idle, talking, waving, armRaise, sleeping, needsCare, squat, plus eating and happy (made from the same parts) for the care rooms.
 - **The UI follows `BuddyCharacter/UI_DIRECTION.md`**: Talking Tom is a reference for feel only. Soft storybook style (flat colors, gentle gradients, paper-cut shapes, paper texture), not glossy 3D.

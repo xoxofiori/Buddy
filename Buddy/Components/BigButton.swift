@@ -14,11 +14,17 @@ struct BigButton: View {
             Text(title)
                 .font(.buddyButton)
                 .foregroundStyle(textColor)
-                .frame(maxWidth: .infinity, minHeight: Theme.minTap + 8)
+                .frame(maxWidth: .infinity, minHeight: Theme.isCalm ? Theme.minTap : Theme.minTap + 8)
                 .background(
-                    Capsule()
-                        .fill(color)
-                        .shadow(color: color.opacity(0.5), radius: 0, x: 0, y: 6)
+                    Group {
+                        if Theme.isCalm {
+                            RoundedRectangle(cornerRadius: Theme.corner).fill(color)
+                        } else {
+                            Capsule()
+                                .fill(color)
+                                .shadow(color: color.opacity(0.5), radius: 0, x: 0, y: 6)
+                        }
+                    }
                 )
                 .opacity(isEnabled ? 1 : 0.45)
         }
@@ -31,7 +37,7 @@ struct BigButton: View {
 struct SquishStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.92 : 1)
+            .scaleEffect(configuration.isPressed ? (Theme.isCalm ? 0.96 : 0.92) : 1)
             .animation(Theme.bouncy, value: configuration.isPressed)
             .onChange(of: configuration.isPressed) { _, pressed in
                 if pressed { Feedback.tap() }

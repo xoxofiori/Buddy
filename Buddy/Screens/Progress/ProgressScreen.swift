@@ -6,17 +6,33 @@ import SwiftUI
 /// Shows the streak, adherence %, reps per day and the knee-pain trend from check-ins.
 struct ProgressScreen: View {
     var onClose: () -> Void
+    /// Off only for snapshot renders, which can't draw scroll views.
+    var scrolls = true
 
     @Environment(GameStore.self) private var store
 
     var body: some View {
+        Group {
+            if scrolls {
+                ScrollView { content }
+            } else {
+                content
+            }
+        }
+        .background(Color.cream.overlay(PaperTexture()).ignoresSafeArea())
+        .task {
+            try? await Task.sleep(for: .seconds(0.4))
+            BuddyVoice.shared.say(cheer(streak: store.streak(), adherence: Int(store.adherence() * 100)))
+        }
+    }
+
+    private var content: some View {
         let days = store.recentDays(14)
         let streak = store.streak()
         let adherence = Int((store.adherence() * 100).rounded())
         let totalReps = days.reduce(0) { $0 + $1.reps }
 
-        ScrollView {
-            VStack(spacing: 16) {
+        return VStack(spacing: 16) {
                 HStack(alignment: .center) {
                     CloseButton(icon: "chevron.left", label: "Back to the yard", action: onClose)
                     Spacer()
@@ -25,7 +41,7 @@ struct ProgressScreen: View {
 
                 HStack(alignment: .bottom, spacing: 8) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Your Recovery Trail")
+                        Text(Theme.say("Your Recovery Trail", older: "Your progress"))
                             .font(.buddy(30, .heavy))
                             .foregroundStyle(Color.deepTeal)
                         Text(cheer(streak: streak, adherence: adherence))
@@ -63,10 +79,10 @@ struct ProgressScreen: View {
                     .frame(height: 170)
                 }
 
-                ChartCard(title: "How your knee felt", note: "Lower is better 💚 (1 = hardly hurts, 10 = hurts the most)") {
+                ChartCard(title: "How your knee felt", note: Theme.say("Lower is better 💚 (1 = hardly hurts, 10 = hurts the most)", older: "Lower is better (1 = no pain, 10 = worst pain)")) {
                     let checkIns = days.filter { $0.pain != nil }
                     if checkIns.isEmpty {
-                        Text("Check in each day to see this fill up!")
+                        Text(Theme.say("Check in each day to see this fill up!", older: "Check in daily to see your trend."))
                             .font(.buddyBody)
                             .foregroundStyle(Color.deepTeal.opacity(0.6))
                             .frame(maxWidth: .infinity, minHeight: 120)
@@ -96,18 +112,12 @@ struct ProgressScreen: View {
             }
             .padding(.horizontal, 18)
             .padding(.bottom, 24)
-        }
-        .background(Color.cream.overlay(PaperTexture()).ignoresSafeArea())
-        .task {
-            try? await Task.sleep(for: .seconds(0.4))
-            BuddyVoice.shared.say(cheer(streak: store.streak(), adherence: Int(store.adherence() * 100)))
-        }
     }
 
     private func cheer(streak: Int, adherence: Int) -> String {
-        if streak >= 5 { return "\(streak) days in a row. You're on fire!" }
-        if adherence >= 75 { return "You're doing great. Keep it up!" }
-        return "Every day you exercise, your knee gets stronger!"
+        if streak >= 5 { return Theme.say("\(streak) days in a row. You're on fire!", older: "\(streak)-day streak. Nice work.") }
+        if adherence >= 75 { return Theme.say("You're doing great. Keep it up!", older: "You're on track. Keep it going.") }
+        return Theme.say("Every day you exercise, your knee gets stronger!", older: "Every session makes your knee stronger.")
     }
 }
 
@@ -139,7 +149,7 @@ private struct StatTile: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity)
-        .background(StoryCard(shape: RoundedRectangle(cornerRadius: 24)))
+        .background(StoryCard(shape: RoundedRectangle(cornerRadius: Theme.isCalm ? 16 : 24)))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(value) \(label)")
     }
@@ -161,6 +171,6 @@ private struct ChartCard<Content: View>: View {
                 .foregroundStyle(Color.deepTeal.opacity(0.55))
         }
         .padding(16)
-        .background(StoryCard(shape: RoundedRectangle(cornerRadius: 24)))
+        .background(StoryCard(shape: RoundedRectangle(cornerRadius: Theme.isCalm ? 16 : 24)))
     }
 }

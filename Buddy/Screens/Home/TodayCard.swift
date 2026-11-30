@@ -37,7 +37,7 @@ struct TodayCard: View {
             } label: {
                 HStack {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("Today with Buddy")
+                        Text(Theme.say("Today with Buddy", older: "Today's plan"))
                             .font(.buddy(22, .heavy))
                         Text("\(done.count) of \(items.count) done")
                             .font(.buddy(15, .bold))
@@ -72,8 +72,8 @@ struct TodayCard: View {
         .padding(.horizontal, 14)
         .padding(.top, 4)
         .padding(.bottom, expanded ? 14 : 4)
-        .background(StoryCard(shape: RoundedRectangle(cornerRadius: 30)))
-        .clipShape(RoundedRectangle(cornerRadius: 30))
+        .background(StoryCard(shape: RoundedRectangle(cornerRadius: Theme.isCalm ? 22 : 30)))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.isCalm ? 22 : 30))
         .offset(y: shown ? 0 : -420)
         .onAppear {
             withAnimation(.spring(response: 0.6, dampingFraction: 0.75).delay(0.15)) { shown = true }
@@ -147,29 +147,33 @@ private struct TodayTile: View {
                 .foregroundStyle(Color.deepTeal.opacity(0.6))
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
-            Text("Let's go")
+            Text(Theme.say("Let's go", older: "Start"))
                 .font(.buddy(15, .heavy))
                 .foregroundStyle(Color.paper)
                 .frame(maxWidth: .infinity, minHeight: 36)
-                .background(Capsule().fill(Color.coral))
+                .background(
+                    RoundedRectangle(cornerRadius: Theme.isCalm ? 10 : 18)
+                        .fill(Theme.isCalm ? Color.deepTeal : Color.coral)
+                )
                 .padding(.top, 2)
         }
         .padding(8)
         .frame(maxWidth: .infinity)
-        .background(RoundedRectangle(cornerRadius: 22).fill(tint.opacity(0.2)))
+        .background(RoundedRectangle(cornerRadius: Theme.isCalm ? 16 : 22).fill(tint.opacity(Theme.isCalm ? 0.13 : 0.2)))
     }
 
     private var back: some View {
         VStack(spacing: 6) {
             ZStack {
-                Circle().fill(Color.sunny).frame(width: 70, height: 70)
-                Image(systemName: "star.fill")
-                    .font(.system(size: 34, weight: .bold))
+                Circle().fill(Theme.isCalm ? Color.sprout.shade(-0.2) : Color.sunny)
+                    .frame(width: Theme.isCalm ? 52 : 70, height: Theme.isCalm ? 52 : 70)
+                Image(systemName: Theme.isCalm ? "checkmark" : "star.fill")
+                    .font(.system(size: Theme.isCalm ? 24 : 34, weight: .bold))
                     .foregroundStyle(Color.paper)
             }
-            .rotationEffect(.degrees(-8))
+            .rotationEffect(.degrees(Theme.isCalm ? 0 : -8))
             .shadow(color: .black.opacity(0.12), radius: 0, x: 0, y: 3)
-            Text("Done!")
+            Text(Theme.say("Done!", older: "Done"))
                 .font(.buddy(18, .heavy))
                 .foregroundStyle(Color.deepTeal)
             Text(title)
@@ -179,6 +183,6 @@ private struct TodayTile: View {
         }
         .padding(8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(RoundedRectangle(cornerRadius: 22).fill(Color.sunny.opacity(0.18)))
+        .background(RoundedRectangle(cornerRadius: Theme.isCalm ? 16 : 22).fill(Color.sunny.opacity(Theme.isCalm ? 0.12 : 0.18)))
     }
 }
